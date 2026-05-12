@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>校园随机抽取工具</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            height: 100%;
+            width: 100%;
+            font-family: 'Quicksand', 'Microsoft YaHei', sans-serif;
+        }
+
+        body {
+            background-image: url('1.jpg');
+            background-size: cover;
+            background-position: center center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+            min-height: 100vh;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .food-decoration {
+            position: fixed;
+            font-size: 45px;
+            opacity: 0.35;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .food-1 { top: 2%; left: 5%; animation: float 3s ease-in-out infinite; }
+        .food-2 { top: 10%; right: 8%; animation: float 4s ease-in-out infinite 0.5s; }
+        .food-3 { bottom: 15%; left: 3%; animation: float 3.5s ease-in-out infinite 1s; }
+        .food-4 { bottom: 5%; right: 5%; animation: float 4.5s ease-in-out infinite 0.3s; }
+        .food-5 { top: 25%; left: 12%; animation: float 3.2s ease-in-out infinite 0.8s; }
+        .food-6 { top: 38%; right: 2%; animation: float 3.8s ease-in-out infinite 0.2s; }
+        .food-7 { bottom: 28%; right: 18%; animation: float 4s ease-in-out infinite 0.6s; }
+        .food-8 { top: 55%; left: 3%; animation: float 3.3s ease-in-out infinite 0.9s; }
+        .food-9 { top: 65%; right: 10%; animation: float 3.6s ease-in-out infinite 0.4s; }
+        .food-10 { bottom: 2%; left: 25%; animation: float 4.2s ease-in-out infinite 0.7s; }
+        .food-11 { top: 45%; left: 5%; animation: float 3.4s ease-in-out infinite 0.5s; }
+        .food-12 { bottom: 40%; right: 3%; animation: float 4.1s ease-in-out infinite 0.8s; }
+        .food-13 { top: 18%; left: 20%; animation: float 3.7s ease-in-out infinite 0.3s; }
+        .food-14 { bottom: 20%; left: 15%; animation: float 3.9s ease-in-out infinite 0.6s; }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-15px) rotate(5deg); }
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(8px);
+            border-radius: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+            width: 100%;
+            max-width: 480px;
+            height: 100vh;
+            max-height: none;
+            min-height: 100vh;
+            padding: 25px;
+            position: relative;
+            z-index: 1;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .page {
+            display: none;
+            height: 100%;
+            flex-direction: column;
+        }
+
+        .page.active {
+            display: flex;
+        }
+
+        .title-section {
+            text-align: center;
+            padding-top: 40px;
+            padding-bottom: 30px;
+            flex: 0 0 auto;
+        }
+
+        .nuist-tag {
+            font-family: 'Quicksand', sans-serif;
+            font-size: 16px;
+            font-weight: 600;
+            color: #ff6b6b;
+            background: rgba(255, 107, 107, 0.1);
+            padding: 8px 20px;
+            border-radius: 20px;
+            display: inline-block;
+            margin-bottom: 20px;
+            border: 2px solid rgba(255, 107, 107, 0.3);
+        }
+
+        .logo-emoji {
+            font-size: 70px;
+            margin-bottom: 15px;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .main-title {
+            font-family: 'Quicksand', sans-serif;
+            font-size: 38px;
+            font-weight: 700;
+            color: #ff6b6b;
+            margin-bottom: 15px;
+            line-height: 1.3;
+            letter-spacing: -0.5px;
+        }
+
+        .subtitle {
+            font-family: 'Quicksand', sans-serif;
+            font-size: 18px;
+            font-weight: 500;
+            color: #e17055;
+            margin-bottom: 10px;
+        }
+
+        .divider {
+            width: 60px;
+            height: 4px;
+            background: linear-gradient(90deg, #ff6b6b, #fdcb6e);
+            border-radius: 2px;
+            margin: 25px auto;
+        }
+
+        .btn-group {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            padding: 0 10px;
+            flex: 1;
+            justify-content: center;
+        }
+
+        .large-btn {
+            width: 100%;
+            padding: 28px 24px;
+            border: none;
+            border-radius: 20px;
+            font-family: 'Quicksand', sans-serif;
+            font-size: 22px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .large-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .large-btn:hover::before {
+            left: 100%;
+        }
+
+        .large-btn.primary {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a5a 100%);
+            color: white;
+        }
+
+        .large-btn.secondary {
+            background: linear-gradient(135deg, #4ecdc4 0%, #44b3ab 100%);
+            color: white;
+        }
+
+        .large-btn:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.2);
+        }
+
+        .large-btn:active {
+            transform: translateY(-2px);
+        }
+
+        .btn-icon {
+            font-size: 28px;
+        }
+
+        .footer {
+            text-align: center;
+            font-family: 'Quicksand', sans-serif;
+            font-size: 14px;
+            font-weight: 500;
+            color: #b2bec3;
+            padding: 25px 0;
+        }
+
+        .footer-emoji {
+            font-size: 20px;
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        .back-btn {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: none;
+            border: none;
+            color: #ff6b6b;
+            font-family: 'Quicksand', sans-serif;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-bottom: 15px;
+            transition: all 0.3s ease;
+            padding: 10px 0;
+        }
+
+        .back-btn:hover {
+            color: #ee5a5a;
+            transform: translateX(-5px);
+        }
+
+        .area-title {
+            font-family: 'Quicksand', sans-serif;
+            text-align: center;
+            font-size: 26px;
+            font-weight: 700;
+            color: #ff6b6b;
+            margin-bottom: 25px;
+        }
+
+        .area-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            flex: 1;
+        }
+
+        .area-btn {
+            padding: 22px;
+            border: 3px solid #ffeaa7;
+            background: linear-gradient(135deg, #fff9e6 0%, #fff5d6 100%);
+            color: #e17055;
+            border-radius: 18px;
+            cursor: pointer;
+            font-family: 'Quicksand', sans-serif;
+            font-size: 20px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            text-align: left;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .area-btn:hover {
+            border-color: #fdcb6e;
+            background: linear-gradient(135deg, #ffeaa7 0%, #fdcb6e 100%);
+            transform: translateX(8px);
+            box-shadow: 0 8px 25px rgba(253, 203, 110, 0.4);
+        }
+
+        .location-list {
+            background: linear-gradient(135deg, #fff5f5 0%, #fff0f0 100%);
+            border-radius: 20px;
+            padding: 18px;
+            margin-bottom: 15px;
+            max-height: 300px;
+            overflow-y: auto;
+            border: 2px dashed #ffc0c0;
+            flex: 1;
+            min-height: 0;
+        }
+
+        .location-item {
+            display: flex;
+            align-items: center;
+            padding: 14px;
+            border-bottom: 2px dashed #ffe0e0;
+            font-family: 'Quicksand', sans-serif;
+            font-size: 17px;
+            font-weight: 500;
+            color: #d63031;
+        }
+
+        .location-item:last-child {
+            border-bottom: none;
+        }
+
+        .location-item::before {
+            content: '🍜';
+            margin-right: 12px;
+            font-size: 20px;
+        }
+
+        .result-container {
+            background: linear-gradient(135deg, #ff6b6b 0%, #e17055 50%, #fdcb6e 100%);
+            border-radius: 25px;
+            padding: 45px 20px;
+            margin-bottom: 15px;
+            min-height: 130px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+            box-shadow: 0 12px 35px rgba(255, 107, 107, 0.35);
+            flex-shrink: 0;
+        }
+
+        .result-container::before {
+            content: '🎉';
+            position: absolute;
+            top: 8px;
+            left: 12px;
+            font-size: 28px;
+            animation: bounce 1s ease-in-out infinite;
+        }
+
+        .result-container::after {
+            content: '🥳';
+            position: absolute;
+            top: 8px;
+            right: 12px;
+            font-size: 28px;
+            animation: bounce 1s ease-in-out infinite 0.3s;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+
+        .result-text {
+            font-family: 'Quicksand', sans-serif;
+            font-size: 30px;
+            font-weight: 700;
+            color: white;
+            text-align: center;
+            animation: none;
+            text-shadow: 2px 2px 6px rgba(0, 0, 0, 0.15);
+        }
+
+        .result-text.spinning {
+            animation: shake 0.08s linear infinite;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0) rotate(0); }
+            25% { transform: translateX(-2px) rotate(-1deg); }
+            75% { transform: translateX(2px) rotate(1deg); }
+        }
+
+        @keyframes pop {
+            0% { transform: scale(0); opacity: 0; }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .result-text.pop {
+            animation: pop 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55) forwards;
+        }
+
+        .draw-btn {
+            width: 100%;
+            padding: 22px;
+            background: linear-gradient(135deg, #fdcb6e 0%, #f39c12 50%, #fdcb6e 100%);
+            color: white;
+            border: none;
+            border-radius: 20px;
+            font-family: 'Quicksand', sans-serif;
+            font-size: 22px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 30px rgba(253, 203, 110, 0.45);
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.15);
+            flex-shrink: 0;
+        }
+
+        .draw-btn:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 15px 40px rgba(253, 203, 110, 0.6);
+        }
+
+        .draw-btn:active {
+            transform: translateY(-2px);
+        }
+
+        .draw-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .draw-hint {
+            text-align: center;
+            font-family: 'Quicksand', sans-serif;
+            font-size: 16px;
+            font-weight: 600;
+            color: #e17055;
+            margin-bottom: 15px;
+            flex-shrink: 0;
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 25px 20px;
+                border-radius: 0;
+                height: 100vh;
+                max-height: none;
+            }
+
+            .main-title {
+                font-size: 30px;
+            }
+
+            .logo-emoji {
+                font-size: 60px;
+            }
+
+            .large-btn {
+                font-size: 19px;
+                padding: 24px 20px;
+            }
+
+            .btn-icon {
+                font-size: 24px;
+            }
+
+            .area-btn {
+                font-size: 18px;
+                padding: 18px;
+            }
+
+            .result-text {
+                font-size: 26px;
+            }
+
+            .draw-btn {
+                font-size: 20px;
+                padding: 20px;
+            }
+
+            .area-title {
+                font-size: 24px;
+            }
+        }
+
+        @media (max-height: 700px) {
+            .title-section {
+                padding-top: 40px;
+                padding-bottom: 25px;
+            }
+
+            .logo-emoji {
+                font-size: 55px;
+                margin-bottom: 15px;
+            }
+
+            .main-title {
+                font-size: 28px;
+            }
+
+            .location-list {
+                max-height: 220px;
+            }
+        }
+
+        @media (max-height: 600px) {
+            .title-section {
+                padding-top: 25px;
+                padding-bottom: 15px;
+            }
+
+            .main-title {
+                font-size: 24px;
+            }
+
+            .btn-group {
+                gap: 12px;
+            }
+
+            .location-list {
+                max-height: 180px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="food-decoration food-1">🍔</div>
+    <div class="food-decoration food-2">🍕</div>
+    <div class="food-decoration food-3">🍟</div>
+    <div class="food-decoration food-4">🍿</div>
+    <div class="food-decoration food-5">🍩</div>
+    <div class="food-decoration food-6">🥞</div>
+    <div class="food-decoration food-7">🧁</div>
+    <div class="food-decoration food-8">🍰</div>
+    <div class="food-decoration food-9">🍱</div>
+    <div class="food-decoration food-10">🥗</div>
+    <div class="food-decoration food-11">🍜</div>
+    <div class="food-decoration food-12">🥟</div>
+    <div class="food-decoration food-13">🍝</div>
+    <div class="food-decoration food-14">🍲</div>
+
+    <div class="container">
+        <div class="page active" id="page1">
+            <div class="title-section">
+                <div class="nuist-tag">NUIST老吃家</div>
+                <div class="logo-emoji">🍽️</div>
+                <div class="main-title">今天中午吃什么呢？</div>
+                <div class="subtitle">让命运来决定你的午餐</div>
+                <div class="divider"></div>
+            </div>
+            <div class="btn-group">
+                <button class="large-btn primary" onclick="goToPage('page2a')">
+                    <span class="btn-icon">🏃</span>
+                    <span>我饿疯了要就近吃！</span>
+                </button>
+                <button class="large-btn secondary" onclick="goToPage('page2b')">
+                    <span class="btn-icon">🎲</span>
+                    <span>哥主打的就是随意！</span>
+                </button>
+            </div>
+            <div class="footer">
+                <span class="footer-emoji">🍜 🥟 🍝 🥘</span>
+                美食随机选择器
+            </div>
+        </div>
+
+        <div class="page" id="page2a">
+            <button class="back-btn" onclick="goToPage('page1')">
+                <span>←</span>
+                <span>返回</span>
+            </button>
+            <div class="area-title">客官想去哪里吃呢？</div>
+            <div class="area-buttons">
+                <button class="area-btn" onclick="goToPageWithArea('page3', '东苑北门')">
+                    <span>🏪</span>
+                    <span>东苑北门</span>
+                </button>
+                <button class="area-btn" onclick="goToPageWithArea('page3', '中苑食堂加美食城')">
+                    <span>🍱</span>
+                    <span>中苑食堂加美食城</span>
+                </button>
+                <button class="area-btn" onclick="goToPageWithArea('page3', '气象谷加长望街区')">
+                    <span>🌾</span>
+                    <span>气象谷加长望街区</span>
+                </button>
+            </div>
+            <div class="footer">
+                <span class="footer-emoji">📍</span>
+                选择区域后开始抽取
+            </div>
+        </div>
+
+        <div class="page" id="page2b">
+            <button class="back-btn" onclick="goToPage('page1')">
+                <span>←</span>
+                <span>返回</span>
+            </button>
+            <div class="area-title">所有美食地点</div>
+            <div class="location-list" id="allLocationsList"></div>
+            <div class="draw-hint">快告诉我吃什么！</div>
+            <button class="draw-btn" onclick="drawAll()">✨ 开始抽取 ✨</button>
+            <div class="result-container">
+                <div class="result-text" id="resultText2b">等待抽取...</div>
+            </div>
+        </div>
+
+        <div class="page" id="page3">
+            <button class="back-btn" onclick="goToPage('page2a')">
+                <span>←</span>
+                <span>返回</span>
+            </button>
+            <div class="area-title" id="page3Title"></div>
+            <div class="location-list" id="page3Locations"></div>
+            <div class="draw-hint">快告诉我吃什么！</div>
+            <button class="draw-btn" onclick="drawArea()">✨ 开始抽取 ✨</button>
+            <div class="result-container">
+                <div class="result-text" id="resultText3">等待抽取...</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let areas = {
+            '东苑北门': [
+                '东北铁锅炖',
+                '老五麻辣香锅',
+                '重庆鸡公煲',
+                '王二爷药膳鸡',
+                '东北饺子',
+                '浮桥面馆',
+                '沧州火锅鸡',
+                '鸭血粉丝汤'
+            ],
+            '中苑食堂加美食城': [
+                '黄焖鸡米饭',
+                '美食城二楼干锅鸡',
+                '沙县小吃',
+                '吴氏牛肉面',
+                '中老二楼酷堡王',
+                '中老二楼瓦香鸡',
+                '肯德基',
+                '麦部落',
+                '鸡公煲'
+            ],
+            '气象谷加长望街区': [
+                '铁板炒饭',
+                '西安面馆',
+                '长望街区川菜馆',
+                '气象谷川肆喜',
+                '麦当劳',
+                '必胜客'
+            ]
+        };
+
+        let currentArea = null;
+        let isDrawing = false;
+
+        function goToPage(pageId) {
+            document.querySelectorAll('.page').forEach(page => page.classList.remove('active'));
+            document.getElementById(pageId).classList.add('active');
+        }
+
+        function goToPageWithArea(pageId, area) {
+            currentArea = area;
+            document.getElementById('page3Title').textContent = area;
+            renderLocationList('page3Locations', areas[area]);
+            document.getElementById('resultText3').textContent = '等待抽取...';
+            goToPage(pageId);
+        }
+
+        function renderLocationList(containerId, locations) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = '';
+            locations.forEach(location => {
+                const div = document.createElement('div');
+                div.className = 'location-item';
+                div.textContent = location;
+                container.appendChild(div);
+            });
+        }
+
+        function drawAll() {
+            if (isDrawing) return;
+            
+            let allLocations = [];
+            Object.values(areas).forEach(locations => {
+                allLocations = allLocations.concat(locations);
+            });
+
+            if (allLocations.length === 0) {
+                alert('没有可用的地点！');
+                return;
+            }
+
+            drawAnimation(allLocations, 'resultText2b');
+        }
+
+        function drawArea() {
+            if (isDrawing) return;
+            
+            if (!currentArea || areas[currentArea].length === 0) {
+                alert('没有可用的地点！');
+                return;
+            }
+
+            drawAnimation(areas[currentArea], 'resultText3');
+        }
+
+        function drawAnimation(candidates, resultId) {
+            isDrawing = true;
+            const drawBtn = document.querySelector('.page.active .draw-btn');
+            const resultText = document.getElementById(resultId);
+            drawBtn.disabled = true;
+
+            let count = 0;
+            const maxCount = 25;
+            const interval = setInterval(() => {
+                const randomIndex = Math.floor(Math.random() * candidates.length);
+                resultText.textContent = candidates[randomIndex];
+                resultText.classList.add('spinning');
+                count++;
+                if (count >= maxCount) {
+                    clearInterval(interval);
+                    const finalIndex = Math.floor(Math.random() * candidates.length);
+                    resultText.classList.remove('spinning');
+                    resultText.textContent = candidates[finalIndex];
+                    resultText.classList.add('pop');
+                    setTimeout(() => {
+                        resultText.classList.remove('pop');
+                    }, 500);
+                    isDrawing = false;
+                    drawBtn.disabled = false;
+                }
+            }, 60);
+        }
+
+        function init() {
+            let allLocations = [];
+            Object.keys(areas).forEach(area => {
+                allLocations = allLocations.concat(areas[area].map(l => `${area}: ${l}`));
+            });
+            renderLocationList('allLocationsList', allLocations);
+        }
+
+        init();
+    </script>
+</body>
+</html>
